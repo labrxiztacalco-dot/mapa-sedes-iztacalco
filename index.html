@@ -703,19 +703,20 @@ header p{margin:5px 0 0;font-size:13px;color:#a0527a}
   background:#fff4f8;border-left:3px solid #d92f75;padding:6px 8px;border-radius:6px}
 .fechas-sede>div{margin:2px 0}
 .fechas-sede b{color:#d92f75}
-#requisitos{margin:8px 16px 0;padding:10px 14px;background:#fff;border:2px solid #f7b6cd;
+#requisitos{margin:8px 16px 0;padding:6px 14px;background:#fff;border:2px solid #f7b6cd;
   border-radius:14px;box-shadow:0 3px 12px rgba(217,47,117,.14);animation:aparecer 1.2s ease-out .15s both}
-#requisitos h2{margin:0 0 4px;color:#d92f75;font-size:16px;letter-spacing:1px;text-align:center}
+#requisitos h2{margin:0 0 2px;color:#d92f75;font-size:16px;letter-spacing:1px;text-align:center}
 #requisitos ul{margin:0;padding-left:20px;color:#5a3346;font-size:14px;line-height:1.15;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:1px}
 #requisitos li{margin:0;font-weight:bold}
+#clima{font-size:10px;color:#8a3d61;text-align:center;margin:2px 0 0;font-weight:bold;line-height:1.1}
 @media (max-width:600px){#requisitos ul{grid-template-columns:1fr}}
 #btn-imprimir{display:table;margin:0 auto 16px;padding:9px 18px;font-size:13px;font-weight:bold;
   letter-spacing:.5px;cursor:pointer;color:#d92f75;background:#fff;border:2px solid #d92f75;
   border-radius:10px;box-shadow:0 3px 9px rgba(217,47,117,.18);transition:transform .25s,box-shadow .25s}
 #btn-imprimir:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(217,47,117,.28)}
-.btn-agendar{display:table;margin:8px auto 0;padding:10px 22px;background:#d92f75;color:#fff;
-  text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:.5px;border-radius:10px;
+.btn-agendar{display:table;margin:2px auto 0;padding:5px 14px;background:#d92f75;color:#fff;
+  text-decoration:none;font-weight:bold;font-size:11px;letter-spacing:.3px;border-radius:8px;
   box-shadow:0 3px 9px rgba(217,47,117,.28);transition:transform .25s,box-shadow .25s}
 .btn-agendar:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(217,47,117,.38)}
 .agendar-print{display:none}
@@ -768,6 +769,7 @@ header p{margin:5px 0 0;font-size:13px;color:#a0527a}
     <li>Baño del día (sin talco, cremas, perfume, brillos, aceites de la cabeza a la cintura y cabello amarrado).</li>
     <li>Tener más de un año de haberse realizado un estudio de mastografía.</li>
   </ul>
+  <div id="clima">Obteniendo clima…</div>
   <a class="btn-agendar" href="https://saludprimernivel.sersalud.cdmx.gob.mx/chichihualli/" target="_blank" rel="noopener noreferrer">AGENDAR CITA DE MASTOGRAFÍA</a>
   <div class="agendar-print">Agendar cita: <a href="https://saludprimernivel.sersalud.cdmx.gob.mx/chichihualli/">https://saludprimernivel.sersalud.cdmx.gob.mx/chichihualli/</a></div>
 </section>
@@ -904,6 +906,25 @@ header p{margin:5px 0 0;font-size:13px;color:#a0527a}
     window.print();
   });
 
+})();
+</script>
+
+<script>
+(function(){
+  var el=document.getElementById('clima');
+  if(!el)return;
+  var url='https://api.open-meteo.com/v1/forecast?latitude=19.39&longitude=-99.10&current=temperature_2m,weather_code&timezone=America%2FMexico_City';
+  var desc={0:'Despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla',51:'Llovizna',53:'Llovizna',55:'Llovizna',61:'Lluvia',63:'Lluvia',65:'Lluvia',71:'Nieve',73:'Nieve',75:'Nieve',80:'Chubascos',81:'Chubascos',82:'Chubascos',95:'Tormenta'};
+  fetch(url).then(function(r){if(!r.ok)throw Error('clima');return r.json();}).then(function(d){
+    var c=d.current||{};
+    var p=String(c.time||'').split('T')[0].split('-');
+    var f=p.length===3?new Intl.DateTimeFormat('es-MX',{weekday:'short',day:'numeric',month:'short'}).format(new Date(+p[0],+p[1]-1,+p[2])):'';
+    f=f.replace(/\./g,'');
+    f=f.charAt(0).toUpperCase()+f.slice(1);
+    var t=Math.round(c.temperature_2m);
+    var dsc=desc[c.weather_code]||'';
+    el.textContent=(f?f+' · ':'')+(dsc?dsc+' · ':'')+t+' °C';
+  }).catch(function(){el.textContent='Clima no disponible';});
 })();
 </script>
 
